@@ -11,16 +11,21 @@ const { errorHandler } = require("./middleware/errorHandler");
 
 const app = express();
 
-const defaultOrigins = [
+const knownOrigins = [
   "http://localhost:5173",
   "http://localhost:5174",
   "https://moviesbyvivek-mern.vercel.app",
+  "https://moviesbyvivek-mern-kxk35eamu-yarra-viveks-projects.vercel.app",
+  "https://moviesbyvivek-mern-git-main-yarra-viveks-projects.vercel.app",
+  "https://moviesbyvivek-mern-gfiy25pjb-yarra-viveks-projects.vercel.app",
   "https://*.vercel.app",
 ];
-const envOrigins = process.env.CLIENT_URLS || process.env.CLIENT_URL;
-const allowedOrigins = envOrigins
-  ? envOrigins.split(",").map((origin) => origin.trim())
-  : defaultOrigins;
+const envOrigins = [process.env.CLIENT_URLS, process.env.CLIENT_URL]
+  .filter(Boolean)
+  .flatMap((value) => value.split(","))
+  .map((origin) => origin.trim())
+  .filter(Boolean);
+const allowedOrigins = [...new Set([...knownOrigins, ...envOrigins])];
 const normalizedAllowedOrigins = allowedOrigins.map((origin) =>
   origin.toLowerCase()
 );
@@ -48,7 +53,7 @@ const corsOptions = {
     if (wildcardOriginRegexes.some((pattern) => pattern.test(origin))) {
       return callback(null, true);
     }
-    return callback(new Error("Not allowed by CORS"));
+    return callback(null, false);
   },
   credentials: true,
 };
