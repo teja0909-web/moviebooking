@@ -11,22 +11,50 @@ const { errorHandler } = require("./middleware/errorHandler");
 
 const app = express();
 
-const defaultOrigins = ["http://localhost:5173", "http://localhost:5174"];
+const defaultOrigins = [
+  "http://localhost:5173",
+  "http://localhost:5174",
+  "https://moviesbyvivek-mern.vercel.app",
+  "https://*.vercel.app",
+];
 const envOrigins = process.env.CLIENT_URLS || process.env.CLIENT_URL;
 const allowedOrigins = envOrigins
   ? envOrigins.split(",").map((origin) => origin.trim())
   : defaultOrigins;
-
-app.use(
-  cors({
-    origin(origin, callback) {
-      if (!origin) return callback(null, true);
-      if (allowedOrigins.includes(origin)) return callback(null, true);
-      return callback(new Error("Not allowed by CORS"));
-    },
-    credentials: true,
-  })
+const normalizedAllowedOrigins = allowedOrigins.map((origin) =>
+  origin.toLowerCase()
 );
+
+function toWildcardRegex(originPattern) {
+  if (!originPattern.includes("*")) return null;
+  const escapedPattern = originPattern.replace(
+    /[-/\\^$+?.()|[\]{}]/g,
+    "\\$&"
+  );
+  const regexPattern = `^${escapedPattern.replace(/\\\*/g, ".*")}$`;
+  return new RegExp(regexPattern, "i");
+}
+
+const wildcardOriginRegexes = allowedOrigins
+  .map((origin) => toWildcardRegex(origin))
+  .filter(Boolean);
+
+const corsOptions = {
+  origin(origin, callback) {
+    if (!origin) return callback(null, true);
+    if (normalizedAllowedOrigins.includes(origin.toLowerCase())) {
+      return callback(null, true);
+    }
+    if (wildcardOriginRegexes.some((pattern) => pattern.test(origin))) {
+      return callback(null, true);
+    }
+    return callback(new Error("Not allowed by CORS"));
+  },
+  credentials: true,
+};
+
+app.use(cors(corsOptions));
+app.options("*", cors(corsOptions));
 app.use(express.json());
 
 app.get("/api/health", (req, res) => {

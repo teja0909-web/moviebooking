@@ -15,10 +15,11 @@ export default function MoviesSection({ searchQuery = "" }) {
   const navigate = useNavigate();
   const [page, setPage] = useState(1);
   const { location } = useLocation();
-  const { movies, theatres, loading } = useCatalog() || {
+  const { movies, theatres, loading, error } = useCatalog() || {
     movies: [],
     theatres: [],
     loading: false,
+    error: "",
   };
 
   const locationMovies = useMemo(
@@ -88,6 +89,10 @@ export default function MoviesSection({ searchQuery = "" }) {
       {loading ? (
         <div className="bg-[var(--surface)] border border-[var(--border-color)] rounded-xl p-6 text-[var(--text-muted)]">
           Loading movies...
+        </div>
+      ) : error ? (
+        <div className="bg-[var(--surface)] border border-red-500/40 rounded-xl p-6 text-red-400">
+          Failed to load movies: {error}
         </div>
       ) : filteredMovies.length === 0 ? (
         <div className="bg-[var(--surface)] border border-[var(--border-color)] rounded-xl p-6 text-[var(--text-muted)]">

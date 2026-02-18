@@ -55,7 +55,7 @@ cp client/.env.example client/.env
 ```
 PORT=5000
 MONGODB_URI=mongodb://127.0.0.1:27017/movie_booking
-CLIENT_URLS=http://localhost:5173
+CLIENT_URLS=http://localhost:5173,http://localhost:5174,https://*.vercel.app
 JWT_SECRET=your_jwt_secret_here
 GOOGLE_CLIENT_ID=your_google_client_id_here
 SMTP_HOST=
