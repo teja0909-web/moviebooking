@@ -186,4 +186,4 @@ Production hardening (live SMS OTP, live payment keys, deployment) is optional a
 
 ## Author
 
-Built by **Vivek**.
+Built by **TEJA**.
